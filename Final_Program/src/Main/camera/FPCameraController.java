@@ -5,7 +5,7 @@
  *   Class: CS 4450 - Computer Graphics
  *
  *   Assignment: Final Program
- *   Date last modified: 10/22/2026
+ *   Date last modified: 11/27/2026
  *
  *   Purpose: Implements the first-person camera controller for navigating
  *   a 3D scene.
