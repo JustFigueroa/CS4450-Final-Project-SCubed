@@ -1,3 +1,14 @@
+/*****************************************************************************
+ *   File: Structure.java
+ *   Author: Adam Gonzalez
+ *   Class: CS 4450 - Computer Graphics
+ *
+ *   Assignment: Final Program
+ *   Date last modified: 11/27/2026
+ *
+ *   Purpose: Loads a structure from a text blueprint and places it on the terrain.
+ **************************************************************************** */
+
 package Main.structures;
 
 import Main.render.Block;
