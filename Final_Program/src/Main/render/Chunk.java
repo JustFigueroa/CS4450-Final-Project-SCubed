@@ -243,6 +243,7 @@ public class Chunk {
 
         int baseHeight = 15;
         int heightVariation = 12;
+        int waterLevel = 12;
 
         for (int x = 0; x < CHUNK_SIZE; x++) {
             for (int z = 0; z < CHUNK_SIZE; z++) {
@@ -263,20 +264,27 @@ public class Chunk {
                 );
 
                 for (int y = 0; y < CHUNK_SIZE; y++) {
-                    if (y > surfaceHeight) {
-                        Blocks[x][y][z] = null; // Air
-                    } else if (y == 0) {
-                        Blocks[x][y][z] =
-                                new Block(Block.BlockType.BlockType_Bedrock);
+                    if (y == 0) {
+                        Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Bedrock);
+                    } else if (y < surfaceHeight) {
+                        // Subsurface layers: dirt on top, stone under
+                        if (y >= surfaceHeight - 3) {
+                            Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Dirt);
+                        } else {
+                            Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Stone);
+                        }
                     } else if (y == surfaceHeight) {
-                        Blocks[x][y][z] =
-                                new Block(Block.BlockType.BlockType_Grass);
-                    } else if (y >= surfaceHeight - 3) {
-                        Blocks[x][y][z] =
-                                new Block(Block.BlockType.BlockType_Dirt);
+                        if (surfaceHeight <= waterLevel + 1) {
+                            // Top solid ground: sand if under water and along shore, else grass
+                            Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Sand);
+                        } else {
+                            Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Grass);
+                        }
+                    } else if (y <= waterLevel) {
+                        // Fill low valleys above sea level with water up to sea level
+                        Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Water);
                     } else {
-                        Blocks[x][y][z] =
-                                new Block(Block.BlockType.BlockType_Stone);
+                        Blocks[x][y][z] = null;
                     }
                 }
             }
