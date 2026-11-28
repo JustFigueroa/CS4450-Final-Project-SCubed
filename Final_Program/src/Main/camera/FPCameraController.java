@@ -217,7 +217,20 @@ public class FPCameraController {
 
         Mouse.setGrabbed(true); // grab and hide mouse cursor
 
-        Chunk chunk = new Chunk(-30,-90,-20);
+        // Generate a 3x3 grid of chunks (90x90 blocks total) using one shared seed
+        int gridRadius = 2; // 1 = 3x3 chunks, 2 = 5x5 chunks
+        int gridDiameter = gridRadius * 2 + 1;
+        Chunk[][] chunks = new Chunk[gridDiameter][gridDiameter];
+        int worldSeed = new java.util.Random().nextInt();
+        int chunkSpan = 60; // CHUNK_SIZE (30) * CUBE_LENGTH (2)
+
+        for (int cx = 0; cx < gridDiameter; cx++) {
+            for (int cz = 0; cz < gridDiameter; cz++) {
+                int chunkStartX = -30 + (cx - gridRadius) * chunkSpan;
+                int chunkStartZ = -20 + (cz - gridRadius) * chunkSpan;
+                chunks[cx][cz] = new Chunk(chunkStartX, -90, chunkStartZ, worldSeed);
+            }
+        }
         DayNightCycle dayNightCycle = new DayNightCycle();
         Flashlight flashlight = new Flashlight();
         FloatBuffer lightPosition = BufferUtils.createFloatBuffer(4);
@@ -247,8 +260,12 @@ public class FPCameraController {
             dayNightCycle.update(dt);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-            chunk.render(); // Render the single cube in the scene
-
+            for (int cx = 0; cx < gridDiameter; cx++) {
+                for (int cz = 0; cz < gridDiameter; cz++) {
+                    chunks[cx][cz].render();
+                }
+            }
+            
             Display.update();
             Display.sync(60);
         }

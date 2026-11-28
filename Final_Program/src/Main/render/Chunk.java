@@ -36,6 +36,12 @@ public class Chunk {
     private int VBOColorHandle;
     private int VBOTextureHandle;
     private int VBONormalHandle;
+    private int vboWaterVertexHandle;
+    private int vboWaterColorHandle;
+    private int vboWaterTextureHandle;
+    private int vboWaterNormalHandle;
+    private int waterVertexCount;
+    private int seed;
     
     private Texture texture;
     
@@ -238,12 +244,11 @@ public class Chunk {
     private void generateTerrain(int startX, int startZ) {
         // Arguments: largest feature, persistence, seed.
         Random rand = new Random();
-        int seed = rand.nextInt();
-        SimplexNoise noise = new SimplexNoise(32, 0.5, seed);
+        SimplexNoise noise = new SimplexNoise(32, 0.5, this.seed);
 
-        int baseHeight = 15;
+        int baseHeight = 16;
         int heightVariation = 12;
-        int waterLevel = 12;
+        int waterLevel = 13;
 
         for (int x = 0; x < CHUNK_SIZE; x++) {
             for (int z = 0; z < CHUNK_SIZE; z++) {
@@ -295,19 +300,26 @@ public class Chunk {
     // Purpose: Constructor that loads the terrain texture sheet, initializes
     //          the 3D block array, procedurally generates terrain, generates VBO handles
     //          and triggers the initial mesh build
-    public Chunk(int startX, int startY, int startZ){
+    public Chunk(int startX, int startY, int startZ, int seed){
         try{
             texture = TextureLoader.getTexture("PNG", ResourceLoader.getResourceAsStream("lib/terrain.png"));
         } catch (Exception e) {
             e.printStackTrace();
         }
         
+        this.seed = seed;
         Blocks = new Block[CHUNK_SIZE][CHUNK_SIZE][CHUNK_SIZE];
         generateTerrain(startX, startZ);
             
         VBOColorHandle = glGenBuffers();
         VBOVertexHandle = glGenBuffers();
         VBOTextureHandle = glGenBuffers();
+        
+        vboWaterVertexHandle = glGenBuffers();
+        vboWaterColorHandle = glGenBuffers();
+        vboWaterTextureHandle = glGenBuffers();
+        vboWaterNormalHandle = glGenBuffers();
+        
         StartX = startX;
         StartY = startY;
         StartZ = startZ;
