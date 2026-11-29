@@ -70,10 +70,13 @@ public class SoundManager {
 
     // Public Method: playStep
     // Purpose: rewinds and plays the footstep sound effect when unmuted and not already playing
-    public void playStep() {
+    public void playStep(boolean stop) {
         if (stepClip != null && !muted && !stepClip.isRunning()) {
             stepClip.setFramePosition(0);
-            stepClip.start();
+            stepClip.loop(Clip.LOOP_CONTINUOUSLY);
+        }
+        if (stop) {
+            stepClip.stop();
         }
     }
 

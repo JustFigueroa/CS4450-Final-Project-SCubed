@@ -209,10 +209,11 @@ public class FPCameraController {
         if (isWalking) { // Step audio check
             stepTimer += dt;
             if (stepTimer >= 0.42f) {
-                soundManager.playStep();
+                soundManager.playStep(false);
                 stepTimer = 0.0f;
             }
         } else {
+            soundManager.playStep(true);
             stepTimer = 0.0f;
         }
         

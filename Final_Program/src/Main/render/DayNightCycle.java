@@ -17,7 +17,7 @@ import org.lwjgl.BufferUtils;
 import static org.lwjgl.opengl.GL11.*;
 
 public class DayNightCycle {
-    private static final float CYCLE_SECONDS = 60.0f;
+    private static final float CYCLE_SECONDS = 180.0f;
 
     private final FloatBuffer ambient = BufferUtils.createFloatBuffer(4);
     private final FloatBuffer diffuse = BufferUtils.createFloatBuffer(4);
