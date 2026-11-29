@@ -403,35 +403,35 @@ public class Chunk {
             case 2: // water
                 return new float[] {
                     // Top
-                    x + offset * 0, y + offset * 9,
-                    x + offset * 1, y + offset * 9,
-                    x + offset * 1, y + offset * 10,
-                    x + offset * 0, y + offset * 10,
+                    x + offset * 13, y + offset * 12,
+                    x + offset * 14, y + offset * 12,
+                    x + offset * 13, y + offset * 13,
+                    x + offset * 14, y + offset * 13,
                     // Bottom
-                    x + offset * 0, y + offset * 9,
-                    x + offset * 1, y + offset * 9,
-                    x + offset * 1, y + offset * 10,
-                    x + offset * 0, y + offset * 10,
+                    x + offset * 13, y + offset * 12,
+                    x + offset * 14, y + offset * 12,
+                    x + offset * 14, y + offset * 13,
+                    x + offset * 13, y + offset * 13,
                     // Front
-                    x + offset * 0, y + offset * 9,
-                    x + offset * 1, y + offset * 9,
-                    x + offset * 1, y + offset * 10,
-                    x + offset * 0, y + offset * 10,
+                    x + offset * 13, y + offset * 12,
+                    x + offset * 14, y + offset * 12,
+                    x + offset * 14, y + offset * 13,
+                    x + offset * 13, y + offset * 13,
                     // Back
-                    x + offset * 0, y + offset * 9,
-                    x + offset * 1, y + offset * 9,
-                    x + offset * 1, y + offset * 10,
-                    x + offset * 0, y + offset * 10,
+                    x + offset * 13, y + offset * 12,
+                    x + offset * 14, y + offset * 12,
+                    x + offset * 14, y + offset * 13,
+                    x + offset * 13, y + offset * 13,
                     // Left
-                    x + offset * 0, y + offset * 9,
-                    x + offset * 1, y + offset * 9,
-                    x + offset * 1, y + offset * 10,
-                    x + offset * 0, y + offset * 10,
+                    x + offset * 13, y + offset * 12,
+                    x + offset * 14, y + offset * 12,
+                    x + offset * 14, y + offset * 13,
+                    x + offset * 13, y + offset * 13,
                     // Right
-                    x + offset * 0, y + offset * 9,
-                    x + offset * 1, y + offset * 9,
-                    x + offset * 1, y + offset * 10,
-                    x + offset * 0, y + offset * 10,    
+                    x + offset * 13, y + offset * 12,
+                    x + offset * 14, y + offset * 12,
+                    x + offset * 14, y + offset * 13,
+                    x + offset * 13, y + offset * 13,    
                 }; 
             case 3: // Dirt Texture
                 return new float[] {
