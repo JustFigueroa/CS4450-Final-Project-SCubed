@@ -5,7 +5,7 @@
  *   Class: CS 4450 - Computer Graphics
  *
  *   Assignment: Final Program
- *   Date last modified: 11/27/2026
+ *   Date last modified: 12/1/2026
  *
  *   Purpose: Implements the first-person camera controller for navigating
  *   a 3D scene.
@@ -41,6 +41,9 @@ public class FPCameraController {
     private SoundManager soundManager;
     private float stepTimer;
     private boolean muteKeyWasPressed;
+    boolean volDownPressed;
+    boolean volUpPressed;
+    
     
     // Constructor for the camera controller
     public FPCameraController(float x, float y, float z) {
@@ -55,6 +58,8 @@ public class FPCameraController {
         soundManager = new SoundManager();
         stepTimer = 0.0f;
         muteKeyWasPressed = false;
+        volDownPressed = false;
+        volUpPressed = false;
     }
     
     // Public Method: setCurrentPosition
@@ -206,7 +211,17 @@ public class FPCameraController {
             strafeRight(distance);
             isWalking = true;
         }
-        if (isWalking) { // Step audio check
+        
+        // Volume adjustment keybinds
+        if (Keyboard.isKeyDown(Keyboard.KEY_MINUS) && !volDownPressed) {
+            soundManager.decreaseVolume();
+        }
+        if (Keyboard.isKeyDown(Keyboard.KEY_EQUALS) && !volUpPressed) {
+            soundManager.increaseVolume();
+        }
+        
+        // Temporary footstep audio removal due to no physics
+        /*if (isWalking) { // Step audio check
             stepTimer += dt;
             if (stepTimer >= 0.42f) {
                 soundManager.playStep(false);
@@ -215,7 +230,7 @@ public class FPCameraController {
         } else {
             soundManager.playStep(true);
             stepTimer = 0.0f;
-        }
+        } */
         
         // movement controls for vertical movement along the y plane
         if (Keyboard.isKeyDown(Keyboard.KEY_SPACE)) {
