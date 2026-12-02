@@ -1,6 +1,6 @@
 /*****************************************************************************
  *   File: SimplexNoise_octave.java
- *   Author: Adam Gonzales
+ *   Author: Adam Gonzalez
  *   Contributors: Keanu Arao
  *   Class: CS 4450 - Computer Graphics
  *

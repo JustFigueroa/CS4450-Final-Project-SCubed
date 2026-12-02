@@ -15,11 +15,12 @@
  **************************************************************************** */
 
 package Main.render;
+import Main.structures.Structure;
 import java.nio.FloatBuffer;
+import java.util.Random;
 import org.lwjgl.BufferUtils;
 import static org.lwjgl.opengl.GL11.*;
 import static org.lwjgl.opengl.GL15.*;
-import java.util.Random;
 
 //Added to enable texture 
 import org.newdawn.slick.opengl.Texture;
@@ -241,10 +242,9 @@ public class Chunk {
     // Private Method: generateTerrain
     // Purpose: samples 2D Simplex noise to determine surface elevations and
     //          populates the 3D block array with the different block types
-    private void generateTerrain(int startX, int startZ) {
+    private void generateTerrain(int startX, int startZ, int chunkSeed) {
         // Arguments: largest feature, persistence, seed.
-        Random rand = new Random();
-        SimplexNoise noise = new SimplexNoise(32, 0.5, this.seed);
+        SimplexNoise noise = new SimplexNoise(32, 0.5, chunkSeed);
 
         int baseHeight = 16;
         int heightVariation = 12;
@@ -309,7 +309,14 @@ public class Chunk {
         
         this.seed = seed;
         Blocks = new Block[CHUNK_SIZE][CHUNK_SIZE][CHUNK_SIZE];
-        generateTerrain(startX, startZ);
+        int chunkSeed = 1000; //new Random().nextInt();
+        generateTerrain(startX, startZ, chunkSeed);
+
+        // Pick a spot near the middle of the chunk, in front of the starting camera.
+        Random random = new Random(chunkSeed);
+        int houseX = 8 + random.nextInt(10);
+        int houseZ = 3 + random.nextInt(3);
+        Structure.placeOnTerrain(Blocks, "house.txt", houseX, houseZ);
             
         VBOColorHandle = glGenBuffers();
         VBOVertexHandle = glGenBuffers();
