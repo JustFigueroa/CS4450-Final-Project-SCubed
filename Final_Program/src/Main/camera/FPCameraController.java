@@ -5,7 +5,7 @@
  *   Class: CS 4450 - Computer Graphics
  *
  *   Assignment: Final Program
- *   Date last modified: 10/22/2026
+ *   Date last modified: 12/1/2026
  *
  *   Purpose: Implements the first-person camera controller for navigating
  *   a 3D scene.
@@ -26,6 +26,7 @@ import Main.render.SingleCube;
 import Main.render.Chunk;
 import Main.render.DayNightCycle;
 import Main.render.Flashlight;
+import Main.audio.SoundManager;
 
 public class FPCameraController {
 
@@ -36,6 +37,14 @@ public class FPCameraController {
     private float yaw = 0.0f;   // rotation around the y axis
     private float pitch = 0.0f; // rotation around the x axis
     
+    // Audio manager initializations
+    private SoundManager soundManager;
+    private float stepTimer;
+    private boolean muteKeyWasPressed;
+    boolean volDownPressed;
+    boolean volUpPressed;
+    
+    
     // Constructor for the camera controller
     public FPCameraController(float x, float y, float z) {
         // Initialize the camera's position and initial position vectors
@@ -44,6 +53,13 @@ public class FPCameraController {
         IPosition.x = 0f;
         IPosition.y = 15f;
         IPosition.z = 0f;
+        
+        // Initialize sound manager
+        soundManager = new SoundManager();
+        stepTimer = 0.0f;
+        muteKeyWasPressed = false;
+        volDownPressed = false;
+        volUpPressed = false;
     }
     
     // Public Method: setCurrentPosition
@@ -176,20 +192,45 @@ public class FPCameraController {
     public void keyboardControls(float movementSpeed, float dt) {
 
         float distance = movementSpeed * dt;
+        boolean isWalking = false; // For audio
         
         // movement controls using w, a, s, d, and arrow keys for traversing the x and z planes
         if (Keyboard.isKeyDown(Keyboard.KEY_W) || Keyboard.isKeyDown(Keyboard.KEY_UP)) {
             walkFoward(distance);
+            isWalking = true;
         }
         if (Keyboard.isKeyDown(Keyboard.KEY_S) || Keyboard.isKeyDown(Keyboard.KEY_DOWN)) {
             walkBackwards(distance);
+            isWalking = true;
         }
         if (Keyboard.isKeyDown(Keyboard.KEY_A) || Keyboard.isKeyDown(Keyboard.KEY_LEFT)) {
             strafeLeft(distance);
+            isWalking = true;
         }
         if (Keyboard.isKeyDown(Keyboard.KEY_D) || Keyboard.isKeyDown(Keyboard.KEY_RIGHT)) {
             strafeRight(distance);
+            isWalking = true;
         }
+        
+        // Volume adjustment keybinds
+        if (Keyboard.isKeyDown(Keyboard.KEY_MINUS) && !volDownPressed) {
+            soundManager.decreaseVolume();
+        }
+        if (Keyboard.isKeyDown(Keyboard.KEY_EQUALS) && !volUpPressed) {
+            soundManager.increaseVolume();
+        }
+        
+        // Temporary footstep audio removal due to no physics
+        /*if (isWalking) { // Step audio check
+            stepTimer += dt;
+            if (stepTimer >= 0.42f) {
+                soundManager.playStep(false);
+                stepTimer = 0.0f;
+            }
+        } else {
+            soundManager.playStep(true);
+            stepTimer = 0.0f;
+        } */
         
         // movement controls for vertical movement along the y plane
         if (Keyboard.isKeyDown(Keyboard.KEY_SPACE)) {
@@ -198,6 +239,12 @@ public class FPCameraController {
         if (Keyboard.isKeyDown(Keyboard.KEY_LSHIFT)) {
             moveDown(distance);
         }
+        
+        boolean muteKeyPressed = Keyboard.isKeyDown(Keyboard.KEY_M);
+        if (muteKeyWasPressed && !muteKeyPressed) {
+            soundManager.toggleMute();
+        }
+        muteKeyWasPressed = muteKeyPressed;
     }
 
     // Public Method: gameLoop
@@ -217,7 +264,24 @@ public class FPCameraController {
 
         Mouse.setGrabbed(true); // grab and hide mouse cursor
 
-        Chunk chunk = new Chunk(-30,-90,-20);
+        // Generate a 3x3 grid of chunks (90x90 blocks total) using one shared seed
+        int gridRadius = 2; // 1 = 3x3 chunks, 2 = 5x5 chunks
+        int gridDiameter = gridRadius * 2 + 1;
+        Chunk[][] chunks = new Chunk[gridDiameter][gridDiameter];
+        int worldSeed = new java.util.Random().nextInt();
+        int chunkSpan = 60; // CHUNK_SIZE (30) * CUBE_LENGTH (2)
+        
+        // Audio initializations
+        soundManager.init();
+        soundManager.playMusic();
+
+        for (int cx = 0; cx < gridDiameter; cx++) {
+            for (int cz = 0; cz < gridDiameter; cz++) {
+                int chunkStartX = -30 + (cx - gridRadius) * chunkSpan;
+                int chunkStartZ = -20 + (cz - gridRadius) * chunkSpan;
+                chunks[cx][cz] = new Chunk(chunkStartX, -90, chunkStartZ, worldSeed);
+            }
+        }
         DayNightCycle dayNightCycle = new DayNightCycle();
         Flashlight flashlight = new Flashlight();
         FloatBuffer lightPosition = BufferUtils.createFloatBuffer(4);
@@ -247,8 +311,12 @@ public class FPCameraController {
             dayNightCycle.update(dt);
             glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-            chunk.render(); // Render the single cube in the scene
-
+            for (int cx = 0; cx < gridDiameter; cx++) {
+                for (int cz = 0; cz < gridDiameter; cz++) {
+                    chunks[cx][cz].render();
+                }
+            }
+            
             Display.update();
             Display.sync(60);
         }

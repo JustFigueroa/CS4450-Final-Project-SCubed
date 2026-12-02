@@ -5,7 +5,7 @@
  *   Class: CS 4450 - Computer Graphics
  *
  *   Assignment: Final Program 
- *   Date last modified: 11/19/2026
+ *   Date last modified: 11/27/2026
  *
  *   Purpose: Represents a 30x30x30 chunk of voxel blocks.
  *              Procedurally generates 3D terrain using Simplex noise,
@@ -37,6 +37,12 @@ public class Chunk {
     private int VBOColorHandle;
     private int VBOTextureHandle;
     private int VBONormalHandle;
+    private int vboWaterVertexHandle;
+    private int vboWaterColorHandle;
+    private int vboWaterTextureHandle;
+    private int vboWaterNormalHandle;
+    private int waterVertexCount;
+    private int seed;
     
     private Texture texture;
     
@@ -240,8 +246,9 @@ public class Chunk {
         // Arguments: largest feature, persistence, seed.
         SimplexNoise noise = new SimplexNoise(32, 0.5, chunkSeed);
 
-        int baseHeight = 15;
+        int baseHeight = 16;
         int heightVariation = 12;
+        int waterLevel = 13;
 
         for (int x = 0; x < CHUNK_SIZE; x++) {
             for (int z = 0; z < CHUNK_SIZE; z++) {
@@ -262,20 +269,27 @@ public class Chunk {
                 );
 
                 for (int y = 0; y < CHUNK_SIZE; y++) {
-                    if (y > surfaceHeight) {
-                        Blocks[x][y][z] = null; // Air
-                    } else if (y == 0) {
-                        Blocks[x][y][z] =
-                                new Block(Block.BlockType.BlockType_Bedrock);
+                    if (y == 0) {
+                        Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Bedrock);
+                    } else if (y < surfaceHeight) {
+                        // Subsurface layers: dirt on top, stone under
+                        if (y >= surfaceHeight - 3) {
+                            Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Dirt);
+                        } else {
+                            Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Stone);
+                        }
                     } else if (y == surfaceHeight) {
-                        Blocks[x][y][z] =
-                                new Block(Block.BlockType.BlockType_Grass);
-                    } else if (y >= surfaceHeight - 3) {
-                        Blocks[x][y][z] =
-                                new Block(Block.BlockType.BlockType_Dirt);
+                        if (surfaceHeight <= waterLevel + 1) {
+                            // Top solid ground: sand if under water and along shore, else grass
+                            Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Sand);
+                        } else {
+                            Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Grass);
+                        }
+                    } else if (y <= waterLevel) {
+                        // Fill low valleys above sea level with water up to sea level
+                        Blocks[x][y][z] = new Block(Block.BlockType.BlockType_Water);
                     } else {
-                        Blocks[x][y][z] =
-                                new Block(Block.BlockType.BlockType_Stone);
+                        Blocks[x][y][z] = null;
                     }
                 }
             }
@@ -286,13 +300,14 @@ public class Chunk {
     // Purpose: Constructor that loads the terrain texture sheet, initializes
     //          the 3D block array, procedurally generates terrain, generates VBO handles
     //          and triggers the initial mesh build
-    public Chunk(int startX, int startY, int startZ){
+    public Chunk(int startX, int startY, int startZ, int seed){
         try{
             texture = TextureLoader.getTexture("PNG", ResourceLoader.getResourceAsStream("lib/terrain.png"));
         } catch (Exception e) {
             e.printStackTrace();
         }
         
+        this.seed = seed;
         Blocks = new Block[CHUNK_SIZE][CHUNK_SIZE][CHUNK_SIZE];
         int chunkSeed = 1000; //new Random().nextInt();
         generateTerrain(startX, startZ, chunkSeed);
@@ -306,6 +321,12 @@ public class Chunk {
         VBOColorHandle = glGenBuffers();
         VBOVertexHandle = glGenBuffers();
         VBOTextureHandle = glGenBuffers();
+        
+        vboWaterVertexHandle = glGenBuffers();
+        vboWaterColorHandle = glGenBuffers();
+        vboWaterTextureHandle = glGenBuffers();
+        vboWaterNormalHandle = glGenBuffers();
+        
         StartX = startX;
         StartY = startY;
         StartZ = startZ;
@@ -391,8 +412,8 @@ public class Chunk {
                     // Top
                     x + offset * 0, y + offset * 9,
                     x + offset * 1, y + offset * 9,
-                    x + offset * 1, y + offset * 10,
                     x + offset * 0, y + offset * 10,
+                    x + offset * 1, y + offset * 10,
                     // Bottom
                     x + offset * 0, y + offset * 9,
                     x + offset * 1, y + offset * 9,
@@ -412,7 +433,7 @@ public class Chunk {
                     x + offset * 0, y + offset * 9,
                     x + offset * 1, y + offset * 9,
                     x + offset * 1, y + offset * 10,
-                    x + offset * 0, y + offset * 10,
+                    x + offset * 14, y + offset * 10,
                     // Right
                     x + offset * 0, y + offset * 9,
                     x + offset * 1, y + offset * 9,
