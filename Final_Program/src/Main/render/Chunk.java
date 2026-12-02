@@ -244,7 +244,7 @@ public class Chunk {
     //          populates the 3D block array with the different block types
     private void generateTerrain(int startX, int startZ, int chunkSeed) {
         // Arguments: largest feature, persistence, seed.
-        SimplexNoise noise = new SimplexNoise(32, 0.5, chunkSeed);
+        SimplexNoise noise = new SimplexNoise(32, 0.5, this.seed);
 
         int baseHeight = 16;
         int heightVariation = 12;
