@@ -268,7 +268,7 @@ public class FPCameraController {
         int gridRadius = 2; // 1 = 3x3 chunks, 2 = 5x5 chunks
         int gridDiameter = gridRadius * 2 + 1;
         Chunk[][] chunks = new Chunk[gridDiameter][gridDiameter];
-        int worldSeed = new java.util.Random().nextInt();
+        int worldSeed = 2000; //new java.util.Random().nextInt();
         int chunkSpan = 60; // CHUNK_SIZE (30) * CUBE_LENGTH (2)
         
         // Audio initializations

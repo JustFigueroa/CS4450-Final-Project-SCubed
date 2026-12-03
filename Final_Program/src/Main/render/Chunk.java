@@ -309,7 +309,7 @@ public class Chunk {
         
         this.seed = seed;
         Blocks = new Block[CHUNK_SIZE][CHUNK_SIZE][CHUNK_SIZE];
-        int chunkSeed = 1000; //new Random().nextInt();
+        int chunkSeed = seed; //new Random().nextInt();
         generateTerrain(startX, startZ, chunkSeed);
 
         // Pick a spot near the middle of the chunk, in front of the starting camera.
